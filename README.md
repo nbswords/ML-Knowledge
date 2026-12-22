@@ -16,7 +16,7 @@
 | **[SQL](#sql)** | [CheatSheet](#cheatsheet)<br>[JOIN](#join)<br>[常見面試題](#常見面試題) |
 | **[Basic Ideas (Statistics)](#basic-ideas-statistics)** | [常態性檢測 (Normality Testing)](#常態性檢測-normality-testing)<br>[統計試驗 (Statistical tests)](#統計試驗-statistical-tests)<br>[其他機率分布: Gamma, Geometric, Poisson, Exponential](#其他機率分布-gamma-geometric-poisson-exponential)<br>[離群值檢測 Outlier Check / Anomaly Detection](#離群值檢測-outlier-check--anomaly-detection)<br>[Feature Scaling 特徵縮放](#feature-scaling-特徵縮放)<br>[Metrics](#metrics-1) |
 
-![](https://i.imgur.com/3FRxtwt.jpg)
+![](images/3FRxtwt.jpg)
 
 *[Image source](https://towardsdatascience.com/types-of-machine-learning-interviews-and-how-to-ace-them-51587a95f847)*
 
@@ -34,19 +34,19 @@
 
 1. 一次處理一個element -> 無法利用到任何一個優勢
 
-   ![](https://i.imgur.com/pa4nqEJ.jpg)
+   ![](images/pa4nqEJ.jpg)
 
 2. 利用GPU Memory 來處理element -> 可利用到平行化的優勢
 
-   ![](https://i.imgur.com/XgOJhFM.jpg)
+   ![](images/XgOJhFM.jpg)
 
 3. 將矩陣運算拆成幾個 Block，以 Block 為單位進行運算 -> 可利用到所有優勢
 
-![](https://i.imgur.com/24WW4NN.jpg)
+![](images/24WW4NN.jpg)
 
-![Block multiplication 示意圖](https://hackmd.io/_uploads/B1zUl5LA1g.png)
+![Block multiplication 示意圖](images/B1zUl5LA1g.png)
 
-![](https://i.imgur.com/poRKBQM.gif)
+![](images/poRKBQM.gif)
 
 這裡的重點就是 C11, C12, C21, C22 的計算是平行的，每一個SM都可以負責計算一個
 
@@ -323,9 +323,9 @@ Token n: [Kn, Vn] ➔ Cache: [K1, K2, ..., Kn], [V1, V2, ..., Vn]
 - Simple regression 中針對 $\hat{y}$ 和 $\hat{x}$ 的殘差圖結果一樣
 - Multiple regression 中則是只會針對 $\hat{y}$ 做殘差圖來確認模型假設是否符合
 
-![](https://i.imgur.com/O1vi3k5.jpg)
+![](images/O1vi3k5.jpg)
 
-![](https://i.imgur.com/fL2pDVm.jpg)
+![](images/fL2pDVm.jpg)
 
 #### Standardization Residual Plot
 
@@ -336,7 +336,7 @@ Token n: [Kn, Vn] ➔ Cache: [K1, K2, ..., Kn], [V1, V2, ..., Vn]
       - 若 studentized deleted residual 絕對值偏高，表示這個資料點與其他點可能屬不同模型，即這一點是outlier
       - Studentized deleted residual
 
-        ![](https://i.imgur.com/mt1Bezv.jpg)
+        ![](images/mt1Bezv.jpg)
 
 #### Outlier vs Leverage vs influential Points
 
@@ -352,23 +352,23 @@ Token n: [Kn, Vn] ➔ Cache: [K1, K2, ..., Kn], [V1, V2, ..., Vn]
     - 其中 DFFITS 代表的是移除第 $i_{th}$ 資料點之後，對單一個 fitted value 的影響
     - Cook's distance 代表的是移除第 $i_{th}$ 資料點之後，對所有 fitted value 的影響
 
-  ![](https://i.imgur.com/0rlh1v2.jpg)
+  ![](images/0rlh1v2.jpg)
 
   - 若 DFFITS 的絕對值在量級為小~中等的資料級下超過1就被判斷為 influential，在大規模的資料集則是以 $\lvert \text{DFFITS} \rvert > 2\sqrt{\frac{p}{n}}$ 來判斷
   - 若 COOK distance 非常大也會被判斷為 influential (或是以 $D_i > \frac{4}{n}$ 、將 $D_i$ 代入F(p, n-p)所產生的機率值是否大於50%來判斷)
     - 可以把 COOK distance 帶入 F分配 (1-FDIST(COOK distance, p , 自由度)之中來判斷這個資料點到底有多 influential，算出來的機率越高代表越 influential
 
-  <img src="https://i.imgur.com/Xvw62TM.jpg" width="200" alt="">
+  <img src="images/Xvw62TM.jpg" width="200" alt="">
 
 - **Leverage point** 指的是一個 x值非常異常但其 y 又 follow predicted regression line
   - 這種資料點會使得 p-value 變更小，也會使得r-square 變更大但卻不會影響到模型係數 (可能會導致高估模型)
   - diagonal element of the hat matrix, HI 可以用來找出 Leverage point
 
-  ![](https://i.imgur.com/3OZFCvm.jpg)
+  ![](images/3OZFCvm.jpg)
 
-  ![](https://i.imgur.com/dJSsErG.jpg)
+  ![](images/dJSsErG.jpg)
 
-  ![](https://i.imgur.com/LgJTETK.jpg)
+  ![](images/LgJTETK.jpg)
 
 ### Logistic Regression
 
@@ -377,7 +377,7 @@ Token n: [Kn, Vn] ➔ Cache: [K1, K2, ..., Kn], [V1, V2, ..., Vn]
     - 值域 [0,1] 與機率相符
     - 越高越平坦 (越來越難上升) 以及越低越平坦 (越來越難下降) 的 S型函數 (乙狀函數) 特性
 
-  ![](https://i.imgur.com/IKG2yXq.jpg)
+  ![](images/IKG2yXq.jpg)
 
 - 使用 Maximum Likelihood Estimation 來估計模型參數，而非最小平方法
 
@@ -414,7 +414,7 @@ Token n: [Kn, Vn] ➔ Cache: [K1, K2, ..., Kn], [V1, V2, ..., Vn]
   - 理想中，該比例越高越好，即表示所有預測(0,1)的機率值，若真實為1，則1的預測機率理應都大於0的預測機率。（discordance則為相反結果的比例，tied則為機率無差別的結果比例，三比例相加應為100%）。
 - Others [img source](https://taweihuang.hpd.io/2017/12/22/logreg101/)
 
-  ![](https://i.imgur.com/3LrCw01.jpg)
+  ![](images/3LrCw01.jpg)
 
 ### Ensemble: Bagging, Boosting, Stacking
 
@@ -435,11 +435,11 @@ Token n: [Kn, Vn] ➔ Cache: [K1, K2, ..., Kn], [V1, V2, ..., Vn]
 
 Bootstrapping : 取後放回的隨機抽樣方法
 
-![](https://i.imgur.com/Rs2Danb.png)
+![](images/Rs2Danb.png)
 
 [Workflow of Bagging](https://medium.com/ml-research-lab/bagging-ensemble-meta-algorithm-for-reducing-variance-c98fffa5489f)
 
-![](https://i.imgur.com/3o5U36s.png)
+![](images/3o5U36s.png)
 
 #### Boosting: Reducing Bias
 
@@ -453,7 +453,7 @@ Boosting 是將很多個 weak classifier 先用相同權重初始化，選出其
 
 [Workflow of Boosting](https://medium.com/ml-research-lab/boosting-ensemble-meta-algorithm-for-reducing-bias-5b8bfdce281)
 
-![](https://i.imgur.com/CQt81iv.png)
+![](images/CQt81iv.png)
 
 #### Stacking: improve predictions
 
@@ -461,7 +461,7 @@ stacking 的方法就是訓練各種不同的 model, 然後會有第二層去綜
 
 [Workflow of stacking](https://medium.com/ml-research-lab/stacking-ensemble-meta-algorithms-for-improve-predictions-f4b4cf3b9237)
 
-![](https://i.imgur.com/fpR4BMW.png)
+![](images/fpR4BMW.png)
 
 **可分為**
 
@@ -479,11 +479,11 @@ stacking 的方法就是訓練各種不同的 model, 然後會有第二層去綜
 1. 訓練另一個模型來綜合，比如線性、NN
 2. Averaging
 
-   ![](https://i.imgur.com/tQFUAXu.png)
+   ![](images/tQFUAXu.png)
 
 3. Weighted Averaging
 
-   ![](https://i.imgur.com/7VbWeor.png)
+   ![](images/7VbWeor.png)
 
 ### CNNs
 
@@ -504,15 +504,15 @@ stacking 的方法就是訓練各種不同的 model, 然後會有第二層去綜
    - 比如手寫辨識圖片的數字可能會有些微的不同，圖一的數字偏左，圖二的數字偏右一點，此時圖一到圖二只差一個單位，那麼就算把圖片從16x16做Pooling變成8x8也會得到一樣的特徵和位置 (也就是相同這種情況的圖片都會得到這樣的結果)
    - Translational invariance (平移不變性)
 
-   ![](https://i.imgur.com/iMiB1W1.jpg)
+   ![](images/iMiB1W1.jpg)
 
    - Rotation invariance (旋轉不變性)
 
-   ![](https://i.imgur.com/RLX7CIb.jpg)
+   ![](images/RLX7CIb.jpg)
 
    - Scale Invariance (尺度不變性)
 
-   ![](https://i.imgur.com/VFONFf5.jpg)
+   ![](images/VFONFf5.jpg)
 
 #### 跟 Fully-connected layer 的差別?
 
@@ -542,7 +542,7 @@ Convolution有多少個Filter，Output就會有多少個Filter (即使疊了兩�
 - 第一個Conv filter中有9個參數
 - 第二個Conv filter中有25*9=225個參數
 
-  ![](https://i.imgur.com/v2z3WDr.jpg)
+  ![](images/v2z3WDr.jpg)
 
 ### RNNs
 
@@ -576,11 +576,11 @@ Convolution有多少個Filter，Output就會有多少個Filter (即使疊了兩�
     - 也稱為 sparse pruning，因為其得到的權重矩陣會是稀疏的，需要一些硬體去特別加速
     - 雖然壓縮率高但不太適合在硬體上運作
 
-  ![](https://i.imgur.com/psHYeKf.jpg)
+  ![](images/psHYeKf.jpg)
 
 **Parameter pruning 基本流程**
 
-![](https://i.imgur.com/WsobBlU.jpg)
+![](images/WsobBlU.jpg)
 
 - 是否要 Pruning 是基於前面那個預訓練所得到的權重去判斷的
 - 其中 Fine-tuning 是指要微調模型以重新獲得因為丟失參數而失去的能力
@@ -624,7 +624,7 @@ Convolution有多少個Filter，Output就會有多少個Filter (即使疊了兩�
 
 **Bias-Variance Tradeoff**
 
-![](https://i.imgur.com/vkaEmkn.jpg)
+![](images/vkaEmkn.jpg)
 
 ### Overfitting
 
@@ -662,29 +662,29 @@ Overfitting: training error 低但 testing error 高
     - L2 在進行參數更新的時候會乘上(1−2ηλ)，其值小於1，必定會使參數遞減並往0靠近
 - L1 + L2 的結合 = Elastic Net，解決兩者缺點
 
-  ![](https://i.imgur.com/YAfg2Pk.jpg)
+  ![](images/YAfg2Pk.jpg)
 
-  ![](https://i.imgur.com/BnVE25T.jpg)
+  ![](images/BnVE25T.jpg)
 
-  ![](https://i.imgur.com/Gg9SZ8m.jpg)
+  ![](images/Gg9SZ8m.jpg)
 
 <p align="center">
-  <img src="https://i.imgur.com/n3ADxGz.png" width="49%" alt="">
-  <img src="https://i.imgur.com/aAc4tGl.png" width="49%" alt="">
+  <img src="images/n3ADxGz.png" width="49%" alt="">
+  <img src="images/aAc4tGl.png" width="49%" alt="">
 </p>
 
 #### Early Stopping
 
 - 判斷何時需要停止訓練，圖中 $d^{\ast}_{vc}$ 為最佳停止時間
 
-  ![](https://i.imgur.com/K4Roa4W.png)
+  ![](images/K4Roa4W.png)
 
 #### Dropout
 
 - 在每一層隨機停用某部分(p%)的神經元
 - 當這些利用 p% 所訓練出來的權重要拿到 test data 評估的時候，因為 testing 的時候不使用 Dropout，所以 testing 時所有權重要乘上 (1-p)%
 
-  ![](https://i.imgur.com/YFeWGB7.png)
+  ![](images/YFeWGB7.png)
 
 #### 其他 regularization 方法
 
@@ -696,20 +696,20 @@ Overfitting: training error 低但 testing error 高
 
 [batch normalization in 3 level](https://towardsdatascience.com/batch-normalization-in-3-levels-of-understanding-14c2da90a338)
 
-![](https://i.imgur.com/pppjMSE.png)
+![](images/pppjMSE.png)
 
 - Batch Normalization 的作法是對每一個 mini-batch 都進行正規化到平均值為0、標準差為1的常態分佈
   - **適合使用在 MLP 或是 CNN 之上，不適用在 RNN 或是 batch size 小的情況上**，因為其 batch 中的資訊並沒有辦法反映在全局的統計分布上
 - 這樣可以把分散的數據統一，有助於減緩梯度消失以及解決 Internal Covariate Shift 的問題，同時可以加速收斂，並且有正則化的效果 (可以不使用Dropout)
   - γ and β 為控制 linear/affine transformation 的可學習參數，在 [Pytorch](https://pytorch.org/docs/stable/generated/torch.nn.BatchNorm2d.html#torch.nn.BatchNorm2d) 中可透過 `affine` = true / false 來開關
 
-  ![](https://i.imgur.com/7eIU1Oc.jpg)
+  ![](images/7eIU1Oc.jpg)
 
 - 經過 Normalization 之後的數據在通過激活函數後，可以得到分佈較為平均的輸出
 
-  ![](https://i.imgur.com/6zDexYJ.png)
+  ![](images/6zDexYJ.png)
 
-  ![](https://i.imgur.com/NdzE2Rs.jpg)
+  ![](images/NdzE2Rs.jpg)
 
 **優點**
 
@@ -743,15 +743,15 @@ Overfitting: training error 低但 testing error 高
   - choose a percentile $p$ instead of a absolute value as clipping threshold
   - AGC 可以訓練更大 Batch size 和大規模數據增強的非歸一化網絡，但訓練穩定性會對 λ 特別敏感
 
-  ![](https://i.imgur.com/GY10SpH.jpg)
+  ![](images/GY10SpH.jpg)
 
 ### Layer Normalization, Instance Normalization, Group Normalization
 
 [In-layer normalization techniques for training very deep neural networks](https://theaisummer.com/normalization/)
 
-![](https://i.imgur.com/ZkM0SdM.png)
+![](images/ZkM0SdM.png)
 
-![](https://i.imgur.com/dERQg9m.jpg)
+![](images/dERQg9m.jpg)
 
 #### Layer normalization
 
@@ -761,13 +761,13 @@ Overfitting: training error 低但 testing error 高
 - 跨越所有 channels 以及 spatial dimension 將每一個 feature 的 activations 正規化到 zero mean and unit variance
   - **獨立於 batch 之外 (Batch independent)** 為其最重要的特性
 
-  ![](https://i.imgur.com/m6iSv4Q.png)
+  ![](images/m6iSv4Q.png)
 
 **算法**
 
 - γ and β 為控制 linear/affine transformation 的可學習參數，在 [Pytorch](https://pytorch.org/docs/stable/generated/torch.nn.LayerNorm.html#torch.nn.LayerNorm) 中可透過 `elementwise_affine` = true / false 來開關
 
-  ![](https://i.imgur.com/6x1Rj09.jpg)
+  ![](images/6x1Rj09.jpg)
 
 #### Instance normalization
 
@@ -776,7 +776,7 @@ Overfitting: training error 低但 testing error 高
 - 只在單一個 channel、單一個樣本中每個 feature 的空間維度之中計算
   - **獨立於 channel 和不同樣本之外 (independent for each channel and sample)**
 
-  ![](https://i.imgur.com/Oezntqt.png)
+  ![](images/Oezntqt.png)
 
 - 本質上就是在 normalize features，因此可用來改變一張圖片的風格 (透過可學習參數 $\gamma$ 和 $\beta$)
 
@@ -785,7 +785,7 @@ Overfitting: training error 低但 testing error 高
 - 其實就只是把 BN 中的 $\mu$ 和 $\sigma$ 去掉 $N$
 - γ and β 為控制 linear/affine transformation 的可學習參數，在 [Pytorch](https://pytorch.org/docs/stable/generated/torch.nn.InstanceNorm1d.html#torch.nn.InstanceNorm1d) 中可透過 `affine` = true / false 來開關
 
-  ![](https://i.imgur.com/2HlNxGT.jpg)
+  ![](images/2HlNxGT.jpg)
 
 #### Group normalization
 
@@ -794,11 +794,11 @@ Overfitting: training error 低但 testing error 高
   - 一樣**獨立於 batch 之外**
   - num_group 為一個可調的超參數，num_group=1 就是 LN
 
-  ![](https://i.imgur.com/KwOfHr7.png)
+  ![](images/KwOfHr7.png)
 
 - 在各種不同的 batch size 下，GN 擁有比 BN 更穩定的準確率
 
-  ![](https://i.imgur.com/HnLUCEv.jpg)
+  ![](images/HnLUCEv.jpg)
 
 **算法**
 
@@ -808,9 +808,9 @@ Overfitting: training error 低但 testing error 高
 - GN computes µ and σ along the (H, W) axes and along a group of C/G channels
 - γ and β 為控制 linear/affine transformation 的可學習參數，在 [Pytorch](https://pytorch.org/docs/stable/generated/torch.nn.GroupNorm.html#torch.nn.GroupNorm) 中可透過 `affine` = true / false 來開關
 
-  ![](https://i.imgur.com/KrqMLGd.jpg)
+  ![](images/KrqMLGd.jpg)
 
-  ![](https://i.imgur.com/QXQIpCp.jpg)
+  ![](images/QXQIpCp.jpg)
 
 ### Learning Rate Schedules
 
@@ -830,7 +830,7 @@ Overfitting: training error 低但 testing error 高
 
 - `torch.optim.lr_scheduler.ExponentialLR(optimizer, gamma)`
 
-  ![](https://i.imgur.com/0wYjKqa.png)
+  ![](images/0wYjKqa.png)
 
 #### CosineAnnealing
 
@@ -840,11 +840,11 @@ Overfitting: training error 低但 testing error 高
     - T_max: 最多迭代次數
     - eta_min: 最小學習率
 
-  ![](https://i.imgur.com/Ay8msGd.png)
+  ![](images/Ay8msGd.png)
 
 - 學習率一個週期(完成一次 epochs=50 的訓練)的變化
 
-  ![](https://i.imgur.com/7GP73Bf.png)
+  ![](images/7GP73Bf.png)
 
 - Implementation
 
@@ -864,11 +864,11 @@ decayed_learning_rate = learning_rate * decayed
    - T_mult: 在 restart 後增加迭代次數的 multiplicative factor，預設為1
    - eta_min: 最小學習率
 
-  ![](https://i.imgur.com/iV5NzvD.png)
+  ![](images/iV5NzvD.png)
 
 - 週期性的使用 cosine annealing 所形成的學習率變化
 
-![](https://i.imgur.com/t21inCG.png)
+![](images/t21inCG.png)
 
 #### CyclicLR
 
@@ -880,15 +880,15 @@ decayed_learning_rate = learning_rate * decayed
 
 1. triangular
 
-   ![](https://i.imgur.com/lpGnSXV.png)
+   ![](images/lpGnSXV.png)
 
 2. triangular2
 
-   ![](https://i.imgur.com/7LQzvMy.png)
+   ![](images/7LQzvMy.png)
 
 3. exp_range
 
-   ![](https://i.imgur.com/duOZRRd.png)
+   ![](images/duOZRRd.png)
 
 #### OneCycleLR
 
@@ -900,11 +900,11 @@ decayed_learning_rate = learning_rate * decayed
 
 1. cosine
 
-   ![](https://i.imgur.com/rgV2mHl.png)
+   ![](images/rgV2mHl.png)
 
 2. linear
 
-   ![](https://i.imgur.com/dkhKYfj.png)
+   ![](images/dkhKYfj.png)
 
 ### Loss
 
@@ -957,7 +957,7 @@ MSE & MAE: 考慮的是絕對誤差，MSPE & MAPE: 考慮的是相對誤差
   - Used in SVM
 - KL/JS divergence
 
-  ![](https://i.imgur.com/ZwmeYO9.jpg)
+  ![](images/ZwmeYO9.jpg)
 
 ### Data Splitting
 
@@ -983,7 +983,7 @@ X, y, test_size=0.33, random_state=42, stratify=y)
 
 - 可以利用 K-Fold CV 來解決資料較為不足的情況
 
-  ![](https://i.imgur.com/s2Vozh8.png)
+  ![](images/s2Vozh8.png)
 
 #### Feature Engineering Leakage
 
@@ -1077,7 +1077,7 @@ targets = torch.ones(8, dtype=torch.long)
 
 ### CheatSheet
 
-![](https://i.imgur.com/atEPqS0.jpg)
+![](images/atEPqS0.jpg)
 
 ### JOIN
 
@@ -1085,7 +1085,7 @@ targets = torch.ones(8, dtype=torch.long)
 - LEFT JOIN : 串聯兩個資料表中對應欄資料時，以資料表1的資料為主，若資料存在於資料表1，但資料表2沒有對應值時，仍顯示資料表1中的資料。
 - RIGHT JOIN 串聯兩個資料表中對應欄資料時，以資料表2的資料為主，若資料存在於資料表2，但資料表1沒有對應值時，仍顯示資料表2中的資料。
 
-![](https://i.imgur.com/a6YSlmW.jpg)
+![](images/a6YSlmW.jpg)
 
 ### 常見面試題
 
@@ -1304,7 +1304,7 @@ ORDER BY id
   - 包含 t-test、ANOVA、Pearson coefficient of correlation
   - [Parametric and Nonparametric: Demystifying the Terms](https://www.mayo.edu/research/documents/parametric-and-nonparametric-demystifying-the-terms/doc-20408960)
 
-  ![](https://i.imgur.com/32SHeob.jpg)
+  ![](images/32SHeob.jpg)
 
 - 在用任何 parametric statistical tests 之前都應該先測試 normality，否則就只能使用  non-parametric  statistical tests
 
@@ -1313,15 +1313,15 @@ ORDER BY id
 1. 圖形檢驗 : 用 Histogram、Boxplot、Q-Q plot 看出資料的分布情形，也可用來比對跟標準情況的差別
    - Histogram : bell-shaped
 
-   ![](https://i.imgur.com/oy6Q3M1.jpg)
+   ![](images/oy6Q3M1.jpg)
 
    - [Boxplot](https://www.simplypsychology.org/boxplots.html) : 中位數在正中間
 
-   ![](https://i.imgur.com/yIWYW48.jpg)
+   ![](images/yIWYW48.jpg)
 
    - Q-Q Plot : 資料呈現會近似 y=x
 
-   ![](https://i.imgur.com/iB7Tm6Q.jpg)
+   ![](images/iB7Tm6Q.jpg)
 
 2. 統計檢驗 : 用 Shapiro-Wilk test、Kolmogorov-Smirnov test、Anderson-Darling test、D'Agostino's K-squared test等測驗去檢測
    - [machinelearning mastery 實作](https://machinelearningmastery.com/a-gentle-introduction-to-normality-tests-in-python/)
@@ -1332,14 +1332,14 @@ ORDER BY id
       - [Skewness (偏度)](https://zh.wikipedia.org/zh-tw/%E5%81%8F%E5%BA%A6) 是在衡量資料分布的不對稱性
         - 正偏態(右偏態)資料集中在左邊，負偏態(左偏態)資料集中在右邊
 
-     ![](https://i.imgur.com/slWRo8K.png)
+     ![](images/slWRo8K.png)
 
       - [Kurtosis (峰度)](https://brewcode.stringlab.org/what-is-kurtosis-and-its-significance/) 是在衡量資料的 tail 有多大，Excess Kurtosis (超峰度) 則是在衡量它的 tail 和常態分布的 tail 有甚麼差
           - 超峰度為正稱為 leptokurtic
           - 超峰度為負稱為 platykurtic
           - 超峰度為0就是常態分布，稱為mesokurtic
 
-   ![](https://i.imgur.com/KCEr2OC.jpg)
+   ![](images/KCEr2OC.jpg)
 
 #### 可以如何選擇要用哪個統計檢驗方法?
 
@@ -1419,13 +1419,13 @@ fig.set_figwidth(10)
 print(f"Lambda value used for Transformation: {fitted_lambda}")
 ```
 
-![](https://i.imgur.com/inPwtzx.png)
+![](images/inPwtzx.png)
 
 ### 統計試驗 (Statistical tests)
 
 [Statistical Tests with Python](https://python.plainenglish.io/statistical-tests-with-python-880251e9b572)
 
-![](https://i.imgur.com/428Uhcr.jpg)
+![](images/428Uhcr.jpg)
 
 #### 分為有母數跟無母數方法
 
@@ -1449,13 +1449,13 @@ print(f"Lambda value used for Transformation: {fitted_lambda}")
 
 #### 如何選擇統計試驗
 
-![](https://i.imgur.com/U9SKZLR.png)
+![](images/U9SKZLR.png)
 
 - [Overview](https://philipppro.github.io/Statistical_tests_overview/)
 
-  ![](https://i.imgur.com/SvGFR0k.png)
+  ![](images/SvGFR0k.png)
 
-  ![](https://i.imgur.com/a5g94AY.png)
+  ![](images/a5g94AY.png)
 
 #### Hypothesis Testing
 
@@ -1466,7 +1466,7 @@ print(f"Lambda value used for Transformation: {fitted_lambda}")
 - 若 $H_0$ 為 True 但卻 Reject $H_0$ 就叫 Type I Error，其發生的機率等於 $\alpha$，也就是 level of significance (顯著水準)
 - 若 $H_a$ 為 True 但卻 Accept $H_0$ 就叫 Type II Error，其發生的機率等於 $\beta$
 
-![](https://i.imgur.com/G5L0Inc.jpg)
+![](images/G5L0Inc.jpg)
 
 只控制 Type I Error 的假設應用稱為 Significance tests (顯著性測試)
 
@@ -1488,7 +1488,7 @@ print(f"Lambda value used for Transformation: {fitted_lambda}")
 - 適用於 n>30， $\mu$ 未知但 $\sigma$ 已知的情況
 - z分布等於標準常態分布 ( $\mu = 0$ ， $\sigma^2 = 1$ 之常態分布)
 
-![](https://i.imgur.com/Wh4MnHx.jpg)
+![](images/Wh4MnHx.jpg)
 
 **種類**
 
@@ -1510,7 +1510,7 @@ print(f"Lambda value used for Transformation: {fitted_lambda}")
   - 當自由度越大，t 分布越接近常態分布
   - 通常自由度=30就會視為(近似於)常態分佈(z分布)
 
-![](https://i.imgur.com/rCmeZ90.jpg)
+![](images/rCmeZ90.jpg)
 
 **種類**
 
@@ -1519,11 +1519,11 @@ print(f"Lambda value used for Transformation: {fitted_lambda}")
 - Paired (Correlated) t-test : Match sample pair
 - Pooled t-test (Equal Variance) : 每個 group 中的數量一樣或是兩個 dataset 的 variance 相近
 
-  ![](https://i.imgur.com/SNQwtpA.png)
+  ![](images/SNQwtpA.png)
 
 - [t 分布 和 z 分布異同](https://smallcollation.blogspot.com/2013/08/tzsimilarities-and-differences-between.html#gsc.tab=0)
 
-  ![](https://i.imgur.com/oEbnnSb.jpg)
+  ![](images/oEbnnSb.jpg)
 
 #### 卡方檢定 (Pearson's Chi-squared test)
 
@@ -1552,7 +1552,7 @@ print(f"Lambda value used for Transformation: {fitted_lambda}")
 - You can test deviances of differences between expected and observed values
 - You can conduct a chi-squared test
 
-  ![](https://i.imgur.com/6O57CQs.png)
+  ![](images/6O57CQs.png)
 
 ### 其他機率分布: Gamma, Geometric, Poisson, Exponential
 
@@ -1562,7 +1562,7 @@ print(f"Lambda value used for Transformation: {fitted_lambda}")
   - 用來預測某些最小值本來就是0的事件很有用
   - 為卡方分布和指數分布的 generalized 版本分布
 
-  ![](https://i.imgur.com/KG3Xiln.png)
+  ![](images/KG3Xiln.png)
 
 - Geometric 分布 (幾何分布)
   - 為離散型分布
@@ -1575,7 +1575,7 @@ print(f"Lambda value used for Transformation: {fitted_lambda}")
   - 為離散型分布
   - 用來描述單位時間內某個隨機事件發生的次數
 
-  ![](https://i.imgur.com/KmIuQ4t.png)
+  ![](images/KmIuQ4t.png)
 
 - Exponential 分布 (指數分布)
   - 為連續型分布
@@ -1584,7 +1584,7 @@ print(f"Lambda value used for Transformation: {fitted_lambda}")
     - 如果卜瓦松分配適合表示某一個區間內事件發生次數的機率，指數分配就可以描述二次事件發生的時間間隔的機率
     - 比如說，若乘客抵達人數是卜瓦松分布，則乘客之間抵達的時間間隔就會是指數分布
 
-    ![](https://i.imgur.com/UTu2S3Y.png)
+    ![](images/UTu2S3Y.png)
 
 ### 離群值檢測 Outlier Check / Anomaly Detection
 
@@ -1626,7 +1626,7 @@ print(f"Lambda value used for Transformation: {fitted_lambda}")
    - 也有論文說用 2.2 較為通用
 8. 若有低於lower limit 或是高於 Upper limit 的就是 Outlier
 
-   ![](https://i.imgur.com/SB3z5Ax.png)
+   ![](images/SB3z5Ax.png)
 
 #### Isolation forest
 
@@ -1647,7 +1647,7 @@ print(f"Lambda value used for Transformation: {fitted_lambda}")
 
 例子 : 比如對 a,b,c,d 做 iForest
 
-![](https://i.imgur.com/nmvJ5ju.png)
+![](images/nmvJ5ju.png)
 
 - 其中的 d 最有可能是異常值
 
@@ -1670,7 +1670,7 @@ print(f"Lambda value used for Transformation: {fitted_lambda}")
 - LOF < 1  =>  Inlier ( similar data point which is - inside the density cluster)
 - LOF > 1  =>  Outlier
 
-![](https://i.imgur.com/GWEO7AJ.jpg)
+![](images/GWEO7AJ.jpg)
 
 ### Feature Scaling 特徵縮放
 
@@ -1681,7 +1681,7 @@ print(f"Lambda value used for Transformation: {fitted_lambda}")
 
 需要做 feature scaling 的演算法
 
-![](https://i.imgur.com/SQ7xYz7.png)
+![](images/SQ7xYz7.png)
 
 - 對於不需要距離的演算法，feature scaling 不重要
   - 像是 Naive Bayes, Linear Discriminant Analysis, and Tree-Based models (gradient boosting, random forest
@@ -1692,7 +1692,7 @@ print(f"Lambda value used for Transformation: {fitted_lambda}")
 - 把資料都 scale 成 mean=0, std=1
 - 可以更好的解決 Outlier 問題，因此通常會使用這個方法
 
-  ![](https://i.imgur.com/r3oAg9w.png)
+  ![](images/r3oAg9w.png)
 
 #### Min-Max Normalization
 
@@ -1700,7 +1700,7 @@ print(f"Lambda value used for Transformation: {fitted_lambda}")
 - 把資料都 scale 到一個最大和最小值的區間值 (Ex: Scale 到0~1)
 - 不能解決 Outlier 問題
 
-  ![](https://i.imgur.com/DWvzZyc.png)
+  ![](images/DWvzZyc.png)
 
 #### MaxAbsScaler
 
@@ -1767,7 +1767,7 @@ Actual
 2          2  1  3
 ```
 
-![](https://i.imgur.com/sdrh7zk.png)
+![](images/sdrh7zk.png)
 
 有些應用在意的是 Precision，有些應用在意的是 Recall
 
