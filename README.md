@@ -153,23 +153,17 @@ Total generation time = prefill time + number of tokens * time/token
 
 1. TTFT (Time To First Token): 從發送推理請求到模型產生出第一個 output token 的所需時間
 
-   ```math
-   TTFT = t_1 - t_0
-   ```
+   $`\displaystyle TTFT = t_1 - t_0`$
 
    ![Time to First Token 示意圖](https://hackmd.io/_uploads/H15YaQZ_kg.png)
 
 2. ITL (Inter Token Latency): 一個 auto-regressive 序列中兩個連續 token 之間的時間差，這是一個 per-step measure
 
-   ```math
-   ITL_i = t_{i+1} - t_i
-   ```
+   $`\displaystyle ITL_i = t_{i+1} - t_i`$
 
 3. TPOT (Time Per Output Token): 在模型產生完第一個 token 之後後續每產生一個 token 平均所需時間
 
-   ```math
-   TPOT = \frac{t_T - t_1}{T-1}
-   ```
+   $`\displaystyle TPOT = \frac{t_T - t_1}{T-1}`$
 
 ### LLM Inference Optimization
 
@@ -923,13 +917,7 @@ decayed_learning_rate = learning_rate * decayed
   - MAE 較能處理 outlier 但收斂速度較慢
 - **Huber loss**
 
-  ```math
-  L_{\delta} =
-  \begin{cases}
-  \frac{1}{2}(y - \hat{y})^{2} & \text{if } \lvert y - \hat{y} \rvert < \delta \\
-  \delta ((y - \hat{y}) - \frac{1}{2} \delta) & \text{otherwise}
-  \end{cases}
-  ```
+  $`\displaystyle L_{\delta} = \begin{cases} \frac{1}{2}(y - \hat{y})^{2} & \text{if } \lvert y - \hat{y} \rvert < \delta \\ \delta ((y - \hat{y}) - \frac{1}{2} \delta) & \text{otherwise} \end{cases}`$
 
   - It’s less sensitive to outliers than the MSE as it treats error as square only inside an interval.
   - HuberLoss 的存在就是希望能降低MSE對Outlier 的不穩定性，並提升 MAE 的收斂速度
