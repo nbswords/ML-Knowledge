@@ -27,10 +27,183 @@ tags: 'ML notes'
 2. 利用GPU Memory 來處理element -> 可利用到平行化的優勢
 ![](https://i.imgur.com/XgOJhFM.jpg)
 3. 將矩陣運算拆成幾個 Block，以 Block 為單位進行運算 -> 可利用到所有優勢
+
 ![](https://i.imgur.com/24WW4NN.jpg)
+![螢幕擷取畫面 2025-04-11 205115](https://hackmd.io/_uploads/B1zUl5LA1g.png)
 ![](https://i.imgur.com/poRKBQM.gif)
 
+這裡的重點就是 C11, C12, C21, C22 的計算是平行的，每一個SM都可以負責計算一個
+
 而 Block multiplication 的 Block size 跟 SM 的個數以及如何實作這些的細節會由 CUDA 幫忙處理
+
+### 如何快速計算載入一個模型會需要多少記憶體?
+https://www.baseten.co/blog/llm-transformer-inference-guide/
+
+很簡單，將模型的參數以 billions 為單位來看然後 x2 就會是占用的所需記憶體(GB)，例如 LLaMA-7B 的參數為7B (70億)，那麼 LLaMA-7B 所需要的記憶體就是 7*2 = 14 GB
+- 這是在半精度浮點數(FP-16)中每一個模型參數需要 16 bits (or 2 bytes)，又因為 GB 其實就是十億位元組(10^9)，因此模型所需的記憶體就大概是參數的兩倍
+
+
+### GPU Performance 101
+在使用 GPU 跑模型推論的時候會有三個階段
+1. Overhead: 把資料從cpu搬運到gpu的時間
+2. Communication: 把資料從HBM搬運到SRAM上的時間
+3. Computation time: 真的在compute上做運算的時間
+![螢幕擷取畫面 2025-01-06 181442](https://hackmd.io/_uploads/r1uS67tUkg.png)
+![螢幕擷取畫面 2025-01-06 181708](https://hackmd.io/_uploads/BkQ36QYIkx.png)
+- 通常 bottleneck 都是在 2.Communication 上 (如FlashAttention所解決的問題)
+- MLsys卡在3. compute bound是最好的，表示gpu不夠用，若是卡在其他兩者則需要進一步優化
+
+
+### 三種用來克服記憶體限制、加速模型訓練的平行化技術
+https://magazine.sebastianraschka.com/p/accelerating-pytorch-model-training
+
+#### Data Parallelism
+- 最簡單的方式，每一個GPU放一整個模型的權重，但只訓練一部分的資料(subset of the data)，在每一個GPU算完後整合起來平均
+- 最大限制在GPU要有夠多的虛擬記憶體來儲存所有的模型權重才行
+- 以 GPT-4 來說它的參數有 1.8 兆(trillion)個權重，也就是 1.8 * 10^12，以 FP16 (每個參數 2 bytes) 計算，每個GPU都需要有約 3.6 TB的記憶體 
+- 這個方法的優點就是很快，但是可能不是每個人都有這樣的GPU，所以才有了 Tensor Parallelism
+
+1. The same model is replicated across all the GPUs.
+2. Each GPU is then fed a different subset of the input data (a different mini-batch).
+3. All GPUs independently perform forward and backward passes of the model, computing their own local gradients.
+4. Then, the gradients are collected and averaged across all GPUs.
+5. The averaged gradients are then used to update the model's parameters.
+
+#### Tensor Parallelism
+- 把整個模型切開，每一個GPU上只放一部分的權重計算，由於運算會被切得很散也非常底層，這會需要非常低的延遲，也就是NVLink幫你解決的問題，當然還有非常高的頻寬 (bandwith)
+![f3f25e94-a68b-4adb-9241-01489d5c633b_1772x1002](https://hackmd.io/_uploads/ByLnrkJIA.png)
+- 其實就像是矩陣乘法可以分開運算一樣
+![87d0967d-5661-4813-919d-de3531cdcda3_2154x1146](https://hackmd.io/_uploads/H13AHJJ8C.png)
+
+#### Pipeline Parallelism
+- 把多個層數分開放在每個GPU分開運算，有點像是接力的把剩下沒算過的權重傳給下一個GPU
+- 對低延遲的需求比較沒有這麼高，但一樣能減少GPU記憶體需求量
+![ea55868d-fb43-4da0-bef3-691b03437d5d_1563x1053](https://hackmd.io/_uploads/By-V91JLR.png)
+![3f4644a7-ec37-4f5a-bc9f-de64d0071a46_960x1050](https://hackmd.io/_uploads/rJxjYk180.png)
+
+
+### GPU 分散式訓練 (DP,All Reduce,Zero)
+https://debnsuma.github.io/my-blog/posts/distributed-training-from-scratch/#the-limitations-of-simple-data-parallelism-dp
+
+
+## LLM Inference
+### 如何推算出LLM模型的inference
+
+LLM 的推論分成 prefill 跟 decode，前者會將上一次的輸出 token 平行寫入 input prompt，後者則是根據輸入一個個產出 token
+
+推算產生一個 token 的推論時間 (decode)
+```
+inference time per token = 模型權重所佔的位元數 / GPU bandwidth
+```
+- 舉例來說，假如使用 NVIDIA A10 他的 bandwith 是 600 GB/s 來推論 LLaMa-7B，那就會是 7 * 2 / 600 = 0.023 (s)/token = 23 (ms)/token，這個 2 是假設使用 F16 的情況下每一個資料需要 2 bytes
+
+推算 N 個 token 的 prefill 時間
+```
+Prefill time = token 數量 * (2 * 模型參數) FLOP / GPU 算力 (FLOP/s)
+```
+- 以推論 350 個 token 來舉例，在 A10 上的計算會是 350 * (2 * 7B) FLOP / 125 TFLOP/s = 39 ms
+
+推算一個 GPU 推論總共需要花多少時間
+```
+Total generation time = prefill time + number of tokens * time/token
+```
+- 以推論 150 個 token 來舉例，在 A10 上的計算會是 39 ms + 150 tokens * 23 ms/token = 3.49 s
+
+### LLM Inference metrics
+https://datacrunch.io/blog/deepseek-v3-llm-nvidia-h200-gpu-inference-benchmarking
+
+在討論decoder-only的auto-regressive模型(GPT-like)的推論時間的時候，常用的metrics有 TTFT (Time To First Token)、ITL (Inter Token Latency)、TPOT (Time Per Output Token)
+
+1. TTFT (Time To First Token): 從發送推理請求到模型產生出第一個 output token 的所需時間 $$ TTFT = t_1 - t_0$$
+![Time_to_First_Token_-_Diagram_V2](https://hackmd.io/_uploads/H15YaQZ_kg.png)
+2. ITL (Inter Token Latency): 一個 auto-regressive 序列中兩個連續 token 之間的時間差，這是一個 per-step measure $$ ITL_i = t_{i+1} - t_i$$
+3. TPOT (Time Per Output Token): 在模型產生完第一個 token 之後後續每產生一個 token 平均所需時間$$ TPOT = \frac{t_T - t_1}{T-1}$$
+
+### LLM Inference Optimization
+三種常見的最佳化方式: Operator Fusion, Quantization, Flash Attention
+
+#### Operator Fusion
+常見的是使用 NVIDIA FasterTransformer 或 DeepSpeed 來去將模型當中的一些運算子合併
+
+以下是 DeepSpeed 的例子，他們主要採取兩種主要策略：1）在將算運子融合在一起的序列中保持輸入和輸出的存取模式完整姓； 2）在每個all-reduce的邊界處進行融合操作。
+- 第一個策略是為了確保不同的執行緒區塊不會遇到Streaming-Multiprocessors (SMs) 之間的資料傳輸。因為除了使用主記憶體之外，SM 之間沒有直接的通信，而主記憶體由於記憶體存取的不確定性行為而增加了區塊同步開銷。
+- 第二個策略背後的原因是，除非在模型並行 GPU 之間先 reduce 部分結果，否則我們無法繼續執行。
+- 下圖的虛線就是融合起來的部分，虛線寬度則是融合的深度
+- 由於 NVIDIA Megatron-LM 會把 Attn 和 FF 跨GPU平行運行，因此他們在 Attn 和 FF 之後加入了兩個 All Reduce 來減少 Attn 和 FF 之後並行的 GPU 還得 reduce 的結果
+![inference-kernel-fusion](https://hackmd.io/_uploads/SJrtViMdyl.png)
+
+#### Quantization
+就是直接降低模型的運算精度，分成 QAT, PTQ static, PTQ dynamic
+- QAT (Quantization Aware Training): 透過量化感知訓練讓模型可以適應低精度的運算，以保護模型的效能不會下降太多，只有少數模型有支援
+    - 訓練好 FP32 模型 -> 插入模擬量化節點 -> 跑 PTQ 得到量化後模型 -> 跑量化感知訓練 -> 得到模型 
+- PTQ (Post-Training Quantization ): 分為靜態和動態，靜態需要使用少量樣本來計算出縮放因子和zero point 然後拿來在推理時使用，靜態會比較常見。動態的縮放因子和zero point要在推理時才運算，效能比較差。
+    - 訓練好 FP32 模型 -> 準備好小規模的樣本 -> PTQ -> 得到模型 (靜態)
+
+圖左為 QAT, 右為 PTQ
+![95435973a6b6c9776ae3eb56ae23aad5](https://hackmd.io/_uploads/r1seYjzdkx.png)
+
+#### FlashAttention
+https://medium.com/@e0928021388/%E7%AA%81%E7%A0%B4-transformers-%E7%9A%84%E9%80%9F%E5%BA%A6%E7%93%B6%E9%A0%B8-flash-attention-%E4%BB%8B%E7%B4%B9-28c1bc667fd9
+
+針對 Self-Attention 內部運算的 bottleneck 做最佳化，這裡只介紹第一版的 FlashAttention 是如何將 Softmax 拆分出來得到更高效能的模組
+
+這裡的理論基礎是基於 GPU Memory Hierarchy，也就是計算速度 SRAM > HBM > DRAM，但容量大小是反過來的這個事實 
+![螢幕擷取畫面 2025-01-26 021458](https://hackmd.io/_uploads/H17V5sMOke.png)
+
+
+一般的attention運算流程如下，也就是 QxK = S -> Softmax(S) = P -> PxV = O 
+![螢幕擷取畫面 2025-01-26 021752](https://hackmd.io/_uploads/rJxJijfOyl.png)
+
+這樣運算的時間複雜度是 O(NxD + NxN)，其中 N>>D (例如 N=4096, D=64)，因此這會是一個 memory access 為 N^2 的運算
+
+會需要 Load 來 Load 去造成 memory access 成本這麼高的主要是因為以下兩個理由：
+1. 我們需要這些 intermediate activations 來幫助我們在 backward 的時候透過 backpropagation 計算 gradients，這也使得我們很難將多個 operations fuse 成一個 operation。
+2. 由於 SRAM 本身不夠大，而 softmax 這種需要計算 sum 的 operation，需要整個 row 的 element 都到齊後才可以計算，使得我們沒有辦法 apply 一些 divide and conquery 的 algorithm ，更使得我們沒有辦法把所有運算一口氣在 SRAM 當中計算完。
+
+在 flash-attention 當中，主要將 matrix 拆分成多個 blocks 並且用到了兩個概念: Tiling 和 Recomputation
+
+##### Tiling
+假如我們有辦法避免 P 和 S 對於 memory 的存取，我們就有辦法讓 self-attention 整體的運算更加快速，但是由於 SRAM 不夠大加上在計算 P 的過程中會需要計算 softmax，這代表我們一定要先有每個 row 當中的所有 element 才有可能計算出 summation，而這個需要先得到所有 row 的限制也使得我們也沒有辦法將 K 和 Q 切分成多個 sub blocks 各自計算出各自的結果。
+
+所以 FlashAttention 針對這個問題提出了 Tiling 的解法，他將 S row vector 和 V col vector 切成多個 sub blocks，各自計算出各自的 value，但是這樣便會使得 softmax 的計算出現問題，因為我們不知道整個 row 的值，算不出分母的 exponential summation，而得不到正確的 weight，所以接下來我們可以接著用以下三個步驟來看 flash attention 是怎麼解決掉這個問題的：
+
+1. 將 S 和 V 拆成幾個 block: 例如將 S 和 V 分別切割成 [[0.1, 0.3], [0.5, 0.7]] 和 [[7, 8], [9, 10]] 然後各自計算出真正的 value，也就如同以下的2.和3
+2. 計算第一個 block 的值: 首先對 [0.1, 0.3] 計算 softmax 得到 [0.4502, 0.5498]，並且和 [7, 8] 計算內積得到 7.5498，同時我們將 [0.1, 0.3] 的 exponential summation (softmax 的分母) 2.455 存下來
+3. 計算第二個 block 的值: 因為我們有新的 block [0.5, 0.7] 出現，我們可以依照剛剛的方式計算 softmax 並和 [9, 10] 內積得出新的 value 9.5498，並且得到 [0.5, 0.7] 的 exponential summation (softmax 的分母) 3.66
+    - 再來為了算出正確的 value，flash attention 會將上面兩步的算出來的值先用各自的 exponential summation 進行還原，才重新計算出正確的值，也就是下一步，校準
+4. 校準: 在上面兩個 sub blocks 都計算完後，我們其實沒有辦法直接將兩個 blocks 內積後的 value 相加來當作是最後的 output，原因在於他們各自的 softmax 分母是不同的，但由於我們剛剛有各自存下他們兩個 blocks 的 exponential summation，因此我們可以把它們各自的 output 和 expoential summation 相乘來還原出還沒經過 normalization 的 output，並且再將兩者的 expoential summation 相加作為新的 softmax 分母，也就是 (9.5498 * 3.66 + 7.5498 * 2.455) / (2.455 + 3.66) = 8.7469。
+5. 融合結果: 把它們各自的 output 和 expoential summation 相乘來還原出還沒經過 normalization 的 output，並且再將兩者的 expoential summation 相加作為新的 softmax 分母，也就是 (9.5498 * 3.66 + 7.5498 * 2.455) / (2.455 + 3.66) = 8.7469，最後只要把還原後的值除上新的 softmax 分母然後相加後會得到 8.746 這個值，而這個值就跟直接將整個 row 去做 softmax 得到的結果幾乎一樣 (實際 implement 會先減去 max value 來避免經過 exponential 後 overflow，這裡為了簡化就略過這個步驟了)。
+
+透過以上操作，我們可以從頭到尾只將 sub-block 1 對應的 Q 和 K 從 HBM load 到 SRAM 一次便可以直接算出最後的 O，中間也完全不用再多存取任何東西，HBM 的 memory access 複雜度會降為 O(N^2 * D^2 / M) (M 為 SRAM 大小)，而且中間少很多 O(N^2) 的 memory access 次數
+![螢幕擷取畫面 2025-01-26 022428](https://hackmd.io/_uploads/SyYD2szuJl.png)
+
+##### Recomputation
+不儲存 intermediate activations 而是在有需要的時候再重新計算，來避免存取 P 跟 S 寫回去 HBM
+
+原因在於當我們在計算 backward 時，我們本來就要將 K, Q, and V 載入 SRAM，而與其我們在 forward 時將 S 和 P 這兩個 N*N 的 matrix 存入 HBM， 並且在 backward 時再將他們兩個從 HBM load 到 SRAM，我們直接用本來就在 SRAM 當中的 K, Q, and V 重新計算出 S 和 P 反而可以更快。
+
+#### KV cache
+https://huggingface.co/blog/not-lain/kv-caching
+
+用來提升 transformer 推論效率的一個常見技術，目標是減少 GPT-like 的自回歸模型在每次推論都需要考慮之前的所有 token 所造成的大量冗餘計算。
+- KV cache 會去儲存先前步驟的k和v矩陣，然後每次預測新 token 的時候就去拿儲存好的kv來跟新的 Q 計算att，以此來重複使用快取中的k和v
+- 是一種用空間換時間的做法，會增加記憶體使用量，適合用在長文本推論
+
+![DbL2RbXFRoMWA5CrOaGB8](https://hackmd.io/_uploads/BkhwxaI0ke.png)
+
+1. 模型把第一個輸入存入 kv cache
+2. 在處理每一個新 token 的時候都檢索 kv cache 並把新的 kv 加進去 (concat進去)
+3. 計算 cache 中的 kv 和新的 q 之間的注意力
+4. 更新輸入
+```
+Token 1: [K1, V1] ➔ Cache: [K1, V1]
+Token 2: [K2, V2] ➔ Cache: [K1, K2], [V1, V2]
+...
+Token n: [Kn, Vn] ➔ Cache: [K1, K2, ..., Kn], [V1, V2, ..., Vn]
+```
+由於不同 token 的 attention 只和 Q 有關係才能成立
+![螢幕擷取畫面 2025-04-12 003019](https://hackmd.io/_uploads/H1Wh7pLRyl.png)
+![v2-655b95ebfb7808563bead28bc89bb459_r](https://hackmd.io/_uploads/rk9FMTLRyl.jpg)
 
 
 ## Models
