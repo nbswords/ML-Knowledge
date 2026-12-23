@@ -68,9 +68,9 @@
 2. Communication: 把資料從HBM搬運到SRAM上的時間
 3. Computation time: 真的在compute上做運算的時間
 
-   ![GPU 推論的三個階段 (1)](https://hackmd.io/_uploads/r1uS67tUkg.png)
+   ![GPU 推論的三個階段 (1)](images/r1uS67tUkg.png)
 
-   ![GPU 推論的三個階段 (2)](https://hackmd.io/_uploads/BkQ36QYIkx.png)
+   ![GPU 推論的三個階段 (2)](images/BkQ36QYIkx.png)
 
 - 通常 bottleneck 都是在 2.Communication 上 (如FlashAttention所解決的問題)
 - MLsys卡在3. compute bound是最好的，表示gpu不夠用，若是卡在其他兩者則需要進一步優化
@@ -96,20 +96,20 @@
 
 - 把整個模型切開，每一個GPU上只放一部分的權重計算，由於運算會被切得很散也非常底層，這會需要非常低的延遲，也就是NVLink幫你解決的問題，當然還有非常高的頻寬 (bandwidth)
 
-  ![Tensor Parallelism 示意圖](https://hackmd.io/_uploads/ByLnrkJIA.png)
+  ![Tensor Parallelism 示意圖](images/ByLnrkJIA.png)
 
 - 其實就像是矩陣乘法可以分開運算一樣
 
-  ![Tensor Parallelism 的矩陣乘法拆分](https://hackmd.io/_uploads/H13AHJJ8C.png)
+  ![Tensor Parallelism 的矩陣乘法拆分](images/H13AHJJ8C.png)
 
 #### Pipeline Parallelism
 
 - 把多個層數分開放在每個GPU分開運算，有點像是接力的把剩下沒算過的權重傳給下一個GPU
 - 對低延遲的需求比較沒有這麼高，但一樣能減少GPU記憶體需求量
 
-  ![Pipeline Parallelism 示意圖 (1)](https://hackmd.io/_uploads/By-V91JLR.png)
+  ![Pipeline Parallelism 示意圖 (1)](images/By-V91JLR.png)
 
-  ![Pipeline Parallelism 示意圖 (2)](https://hackmd.io/_uploads/rJxjYk180.png)
+  ![Pipeline Parallelism 示意圖 (2)](images/rJxjYk180.png)
 
 ### GPU 分散式訓練 (DP,All Reduce,Zero)
 
@@ -155,7 +155,7 @@ Total generation time = prefill time + number of tokens * time/token
 
    $`\displaystyle TTFT = t_1 - t_0`$
 
-   ![Time to First Token 示意圖](https://hackmd.io/_uploads/H15YaQZ_kg.png)
+   ![Time to First Token 示意圖](images/H15YaQZ_kg.png)
 
 2. ITL (Inter Token Latency): 一個 auto-regressive 序列中兩個連續 token 之間的時間差，這是一個 per-step measure
 
@@ -180,7 +180,7 @@ Total generation time = prefill time + number of tokens * time/token
 - 下圖的虛線就是融合起來的部分，虛線寬度則是融合的深度
 - 由於 NVIDIA Megatron-LM 會把 Attn 和 FF 跨GPU平行運行，因此他們在 Attn 和 FF 之後加入了兩個 All Reduce 來減少 Attn 和 FF 之後並行的 GPU 還得 reduce 的結果
 
-  ![DeepSpeed inference kernel fusion](https://hackmd.io/_uploads/SJrtViMdyl.png)
+  ![DeepSpeed inference kernel fusion](images/SJrtViMdyl.png)
 
 #### Quantization
 
@@ -193,7 +193,7 @@ Total generation time = prefill time + number of tokens * time/token
 
 圖左為 QAT, 右為 PTQ
 
-![QAT 與 PTQ 流程比較](https://hackmd.io/_uploads/r1seYjzdkx.png)
+![QAT 與 PTQ 流程比較](images/r1seYjzdkx.png)
 
 #### FlashAttention
 
@@ -203,11 +203,11 @@ Total generation time = prefill time + number of tokens * time/token
 
 這裡的理論基礎是基於 GPU Memory Hierarchy，也就是計算速度 SRAM > HBM > DRAM，但容量大小是反過來的這個事實
 
-![GPU Memory Hierarchy](https://hackmd.io/_uploads/H17V5sMOke.png)
+![GPU Memory Hierarchy](images/H17V5sMOke.png)
 
 一般的attention運算流程如下，也就是 QxK = S -> Softmax(S) = P -> PxV = O
 
-![一般的 attention 運算流程](https://hackmd.io/_uploads/rJxJijfOyl.png)
+![一般的 attention 運算流程](images/rJxJijfOyl.png)
 
 這樣運算的時間複雜度是 O(NxD + NxN)，其中 N>>D (例如 N=4096, D=64)，因此這會是一個 memory access 為 N^2 的運算
 
@@ -233,7 +233,7 @@ Total generation time = prefill time + number of tokens * time/token
 
 透過以上操作，我們可以從頭到尾只將 sub-block 1 對應的 Q 和 K 從 HBM load 到 SRAM 一次便可以直接算出最後的 O，中間也完全不用再多存取任何東西，HBM 的 memory access 複雜度會降為 O(N^2 * D^2 / M) (M 為 SRAM 大小)，而且中間少很多 O(N^2) 的 memory access 次數
 
-![FlashAttention 運算流程](https://hackmd.io/_uploads/SyYD2szuJl.png)
+![FlashAttention 運算流程](images/SyYD2szuJl.png)
 
 ##### Recomputation
 
@@ -250,7 +250,7 @@ Total generation time = prefill time + number of tokens * time/token
 - KV cache 會去儲存先前步驟的k和v矩陣，然後每次預測新 token 的時候就去拿儲存好的kv來跟新的 Q 計算att，以此來重複使用快取中的k和v
 - 是一種用空間換時間的做法，會增加記憶體使用量，適合用在長文本推論
 
-![KV cache 示意圖](https://hackmd.io/_uploads/BkhwxaI0ke.png)
+![KV cache 示意圖](images/BkhwxaI0ke.png)
 
 1. 模型把第一個輸入存入 kv cache
 2. 在處理每一個新 token 的時候都檢索 kv cache 並把新的 kv 加進去 (concat進去)
@@ -266,9 +266,9 @@ Token n: [Kn, Vn] ➔ Cache: [K1, K2, ..., Kn], [V1, V2, ..., Vn]
 
 由於不同 token 的 attention 只和 Q 有關係才能成立
 
-![KV cache 的 attention 計算 (1)](https://hackmd.io/_uploads/H1Wh7pLRyl.png)
+![KV cache 的 attention 計算 (1)](images/H1Wh7pLRyl.png)
 
-![KV cache 的 attention 計算 (2)](https://hackmd.io/_uploads/rk9FMTLRyl.jpg)
+![KV cache 的 attention 計算 (2)](images/rk9FMTLRyl.jpg)
 
 ## Models
 
