@@ -917,7 +917,7 @@ decayed_learning_rate = learning_rate * decayed
   - MAE 較能處理 outlier 但收斂速度較慢
 - **Huber loss**
 
-  $`\displaystyle L_{\delta} = \begin{cases} \frac{1}{2}(y - \hat{y})^{2} & \text{if } \lvert y - \hat{y} \rvert < \delta \\ \delta ((y - \hat{y}) - \frac{1}{2} \delta) & \text{otherwise} \end{cases}`$
+  $`\displaystyle L_{\delta} = \begin{cases} \frac{1}{2}(y - \hat{y})^{2} & \text{if } \lvert y - \hat{y} \rvert < \delta \\ \delta (\lvert y - \hat{y} \rvert - \frac{1}{2} \delta) & \text{otherwise} \end{cases}`$
 
   - It’s less sensitive to outliers than the MSE as it treats error as square only inside an interval.
   - HuberLoss 的存在就是希望能降低MSE對Outlier 的不穩定性，並提升 MAE 的收斂速度
@@ -1183,7 +1183,7 @@ HAVING count(Email) > 1
 
 **Ans:**
 
-- 利用 DATEDIFF(startdate, enddate) 來確定今天和昨天是否差一天
+- 利用 DATEDIFF(enddate, startdate) 來確定今天和昨天是否差一天
 
 ```sql
 SELECT DISTINCT a.Id
@@ -1809,8 +1809,10 @@ MAE, MSE, RMSE, R-squared, MAPE
 
 - 選 MAE: 有異常值的情況，如果不想要這些異常值影響模型
 - 選 MSE: 有一點異常值的情況，如果想要包含這些異常值
-- 如果使用 MAE 作為性能評估指標得到很大偏差，你可能需要使用 RMSE 來撫平其偏差
-    - 但若離群值的個別偏差程度非常大，RMSE還是會表現得很差，此時得改用 MAPE
+- RMSE 比 MAE 更容易受離群值影響，因為誤差會先平方再平均，所以 RMSE ≥ MAE
+    - 例如 5 筆誤差 [2, 2, 2, 2, 2] 和 [0, 0, 0, 0, 10]，MAE 都是 2，RMSE 則分別是 2 和 4.47
+    - 兩個可以一起看：RMSE 比 MAE 大很多，代表有少數誤差特別大
+    - 大誤差的代價特別高時選 RMSE，不想被少數離群值主導時選 MAE
 - 如果資料集包含很多異常值，導致預測結果產生偏移，你可能需要用 MAE
 - 面對實際值較低的序列，可以將其聚合到一個更大的時間範圍。例如，如果以星期為周期的值很低，你可以試試按照月份來進行預測，甚至按季度預測。你也可以通過簡單的除法，把原始時間序列分解到較小的時間範圍上。這一方法可以幫助你更好地使用 MAE 作為評估指標，同時對峰值做平滑處理。
 
