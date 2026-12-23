@@ -910,10 +910,10 @@ decayed_learning_rate = learning_rate * decayed
 
 #### Regression Loss
 
-- **MSE, L2 loss**: $\displaystyle \sum_{i=1}^{D}(x_i-y_i)^2$
+- **MSE, L2 loss**: $\displaystyle \frac{1}{D}\sum_{i=1}^{D}(x_i-y_i)^2$
    - MSE 計算方便但遇到 outlier 會較不穩定
-- **RMSE**: $\displaystyle \sqrt{\text{MSE}} = \sqrt{\sum_{i=1}^{D}(x_i-y_i)^2}$
-- **MAE**: $\displaystyle \sum_{i=1}^{D}\lvert x_i-y_i \rvert$
+- **RMSE**: $\displaystyle \sqrt{\text{MSE}} = \sqrt{\frac{1}{D}\sum_{i=1}^{D}(x_i-y_i)^2}$
+- **MAE**: $\displaystyle \frac{1}{D}\sum_{i=1}^{D}\lvert x_i-y_i \rvert$
   - MAE 較能處理 outlier 但收斂速度較慢
 - **Huber loss**
 
@@ -1168,7 +1168,7 @@ HAVING count(Email) > 1
 
 #### Rising Temperature
 
-**Question:** 給定一個`Weather` Table, 找出所有前一天的溫度比今天高的 DATE_Id
+**Question:** 給定一個`Weather` Table, 找出所有溫度比前一天高的 DATE_Id
 
 ```
 +---------+------------------+------------------+
@@ -1818,7 +1818,7 @@ MAE, MSE, RMSE, R-squared, MAPE
 
 $\text{AP} = \sum_n (R_n - R_{n-1}) P_n$
 
-- where $R_n$ and $P_n$ are the precision and recall at the $n_{th}$ threshold,
+- where $P_n$ and $R_n$ are the precision and recall at the $n_{th}$ threshold,
 - MAP is the mean of AP over all the queries
 
 #### Similarity Metrics
